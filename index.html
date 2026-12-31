@@ -312,7 +312,7 @@
 <script>
 /* 首屏预载：所有图片先过一遍，避免进场黑屏 / 语音未解锁 */
 (function () {
-  var FILES = ["bg_end_a.webp", "bg_end_b.webp", "bg_north.webp", "bg_p0.webp", "bg_p1.webp", "bg_p2.webp", "bg_p3.webp", "bg_p4.webp", "bg_p5.webp", "bg_p6.webp", "bg_palace_queen2.webp", "boss1b_final.webp", "boss2_final.webp", "boss3_final.webp", "boss4.webp", "boss5.webp", "boss6.webp", "boss7.webp", "d2_boss1.webp", "d2_boss2.webp", "d2_boss3.webp", "d2_boss4.webp", "d2_boss5.webp", "d2_boss6.webp", "d2_boss7.webp", "p3_boss1.webp", "p3_boss2.webp", "p3_boss3.webp", "p3_boss4.webp", "p3_boss5.webp", "p3_boss6.webp", "p3_boss7.webp", "queen.webp"];
+  var FILES = [];   /* 慢网优化：不再一次性预载 33 张图，改为用到哪张拉哪张 */
   var done = 0, total = FILES.length, finished = false;
   var fill = document.getElementById('bootFill');
   var pct = document.getElementById('bootPct');
@@ -514,6 +514,27 @@
   var $saveBtn = $('saveBtn'), $saveBar = $('saveBar');
   var $newRunBtn = $('newRunBtn'), $choiceHint = $('choiceHint'), $pressAny = $('pressAny');
   var $practiceSel = $('practiceSel');
+
+  /* 慢网：对话背景 / 立绘加载失败自动重试（最多 4 次） */
+  (function () {
+    function bindRetry(el, max) {
+      if (!el) return;
+      el._retry = 0;
+      el.addEventListener('load', function () { el._retry = 0; });
+      el.addEventListener('error', function () {
+        if (el._retry >= max) return;
+        el._retry++;
+        var src = el.getAttribute('src');
+        if (!src) return;
+        setTimeout(function () {
+          el.removeAttribute('src');
+          el.setAttribute('src', src);
+        }, 700 * el._retry);
+      });
+    }
+    bindRetry($dlgBg, 4);
+    bindRetry($dlgPortrait, 4);
+  })();
 
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
@@ -892,16 +913,8 @@
     color: '#ffd166', color2: '#fff3c4',
     trait: '王权：每 10 秒降下五枚圣裁炸弹，圣光不绝'
   };
-  (function () {
-    var qim = new Image();
-    qim.onload = function () { QUEEN.sprite = maskedCanvas(qim); };
-    qim.onerror = function () { console.warn('女王立绘加载失败'); };
-    qim.src = QUEEN.img;
-  })();
-
   window.__BOSSES = BOSSES;   // 调试钩子
   var imgs = [], imgs3 = [];
-  var loaded = 0;
 
   // 径向羽化：把矩形图 fade 成椭圆轮廓，视觉上等于"无背景"
   function maskedCanvas(img) {
@@ -920,26 +933,30 @@
     return c;
   }
 
-  BOSSES.forEach(function (b, i) {
-    var im = new Image();
-    im.onload = function () { b.sprite = maskedCanvas(im); loaded++; };
-    im.onerror = function () { console.warn('图片加载失败', b.img); loaded++; };
-    im.src = b.img;
-
-    if (b.img3) {
-      var im3 = new Image();
-      im3.onload = function () { b.sprite3 = maskedCanvas(im3); };
-      im3.onerror = function () { console.warn('三阶段图加载失败', b.img3); };
-      im3.src = b.img3;
+  /* 慢网：立绘按需加载（用到谁才拉谁的图，失败自动重试），不再开局就拉满 21 张 */
+  function loadSpriteCanvas(b, key, src) {
+    if (!src || b['_' + key + 'Req']) return;
+    b['_' + key + 'Req'] = true;
+    var tries = 0;
+    function start() {
+      var im = new Image();
+      im.onload = function () { b[key] = maskedCanvas(im); };
+      im.onerror = function () {
+        if (++tries <= 3) setTimeout(start, 800 * tries);
+        else console.warn('图片加载失败', src);
+      };
+      im.src = src;
     }
-
-    if (b.hurt) {
-      var imh = new Image();
-      imh.onload = function () { b.spriteHurt = maskedCanvas(imh); };
-      imh.onerror = function () { console.warn('战败图加载失败', b.hurt); };
-      imh.src = b.hurt;
-    }
-  });
+    start();
+  }
+  function ensureBossSprite(b) {
+    if (!b) return;
+    loadSpriteCanvas(b, 'sprite', b.img);
+  }
+  function ensureBossSprite3(b) {
+    if (!b) return;
+    if (b.img3 && b.img3 !== b.img) loadSpriteCanvas(b, 'sprite3', b.img3);
+  }
 
   /* ===================== 状态 ===================== */
   var STATE = { TITLE: 0, PLAY: 1, PAUSE: 2, OVER: 3, WIN: 4, DIALOG: 5, CHOICE: 6 };
@@ -1266,6 +1283,7 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
   function startBoss(i) {
     bossIndex = i;
     var conf = runList[i] || BOSSES[0];
+    ensureBossSprite(conf);        // 进战斗时才拉这一位的立绘
     boss = {
       pid: conf.pid,
       x: W / 2, y: H * 0.27,
@@ -3207,6 +3225,8 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
 
   function drawBoss() {
     var conf = (runList[bossIndex] || BOSSES[0]);
+    if (!conf.sprite) ensureBossSprite(conf);
+    if (boss.phase >= 3 && !conf.sprite3) ensureBossSprite3(conf);
     var oldImg = conf.sprite;
     var newImg = (boss.phase >= 3 && conf.sprite3) ? conf.sprite3 : null;
     var fade = newImg ? (boss.imgFade === undefined ? 1 : boss.imgFade) : 1;
