@@ -2,7 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="魔女黄昏">
 <title>弹幕 · 魔女黄昏</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
@@ -220,9 +225,129 @@
              letter-spacing:8px;color:#ffd7a8;cursor:pointer;user-select:none;
              text-shadow:0 0 26px rgba(255,150,60,.75),0 3px 10px rgba(0,0,0,.8);
              animation:pulseStart 1.5s ease-in-out infinite alternate}
-  @keyframes pulseStart{from{opacity:.28;transform:scale(.99)}to{opacity:1;transform:scale(1.03)}}</style>
+  @keyframes pulseStart{from{opacity:.28;transform:scale(.99)}to{opacity:1;transform:scale(1.03)}}
+
+  /* ===================== iOS / Safari ===================== */
+  body{position:fixed;inset:0;overflow:hidden}
+  .tbtn{-webkit-backdrop-filter:blur(2px)}
+  #hud{padding-left:calc(16px + env(safe-area-inset-left));
+       padding-right:calc(16px + env(safe-area-inset-right));
+       padding-top:calc(10px + env(safe-area-inset-top))}
+  #touchBtns{right:calc(16px + env(safe-area-inset-right));
+             bottom:calc(20px + env(safe-area-inset-bottom))}
+  #ultWrap{bottom:calc(18px + env(safe-area-inset-bottom))}
+
+  /* ===================== 横屏提示 ===================== */
+  #rotateHint{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+    text-align:center;background:rgba(6,8,12,.94);color:#cfe3ff;
+    font-size:17px;line-height:2;letter-spacing:.12em}
+  #rotateHint span{font-size:12.5px;color:#8fa6c4;letter-spacing:.2em}
+  body.istouch.portrait #rotateHint{display:flex}
+
+  /* ===================== 首屏加载 ===================== */
+  #boot{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(700px 520px at 50% 42%,#141220,#07080c 80%);
+    transition:opacity .45s ease;opacity:1}
+  #boot.off{opacity:0;pointer-events:none}
+  .boot-box{text-align:center;width:min(320px,72vw)}
+  .boot-name{font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:.22em;
+    color:#ffd7a8;text-shadow:0 0 30px rgba(255,150,60,.55);font-family:inherit}
+  .boot-sub{margin-top:10px;font-size:12.5px;letter-spacing:.28em;color:#8fa6c4}
+  .boot-bar{margin-top:22px;height:4px;border-radius:3px;background:rgba(120,160,220,.16);overflow:hidden}
+  .boot-bar i{display:block;height:100%;width:0;border-radius:3px;
+    background:linear-gradient(90deg,#7fb6ff,#ffd7a8);transition:width .18s ease}
+  .boot-pct{margin-top:9px;font-size:11px;letter-spacing:.2em;color:#6d7e96}
+
+  /* ===================== 触屏适配 ===================== */
+  html,body{touch-action:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+  #touchUI{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
+  #touchUI.on{display:block}
+  #stickZone{position:absolute;left:0;bottom:0;width:52%;height:58%;pointer-events:auto}
+  body:not(.playing) #stickZone{pointer-events:none}
+  body:not(.playing) #touchBtns{display:none}
+  #stickBase{position:absolute;width:132px;height:132px;border-radius:50%;
+    border:2px solid rgba(160,200,255,.30);background:rgba(18,30,46,.30);
+    transform:translate(-50%,-50%);opacity:0;transition:opacity .12s}
+  #stickBase.on{opacity:1}
+  #stickKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;
+    background:radial-gradient(circle at 38% 32%,#cfeaff,#5a9fd6);
+    transform:translate(-50%,-50%);box-shadow:0 0 20px rgba(120,190,255,.55);transition:opacity .12s}
+  #stickBase:not(.on) #stickKnob{opacity:0}
+  #touchBtns{position:absolute;right:16px;bottom:20px;pointer-events:auto;
+    display:flex;align-items:flex-end;gap:12px}
+  .tbtn{width:74px;height:74px;border-radius:50%;border:2px solid rgba(160,200,255,.34);
+    background:rgba(16,26,40,.55);color:#cfe3ff;font-size:17px;font-weight:700;
+    font-family:inherit;backdrop-filter:blur(2px);transition:transform .08s,background .12s}
+  .tbtn:active{background:rgba(90,160,230,.55);transform:scale(.94)}
+  .tbtn.tult{width:92px;height:92px;border-color:rgba(255,200,120,.5);color:#ffd7a8}
+  .tbtn.tslow{width:58px;height:58px;font-size:13px}
+  .tbtn.on{background:rgba(120,200,255,.62);color:#04121f}
+  /* 触屏下：键盘提示换成触屏提示，HUD 缩小让位 */
+  body.istouch .keys{display:none}
+  body.istouch #touchHint{display:block}
+  #touchHint{display:none;font-size:12.5px;line-height:2;color:#9db2cf;letter-spacing:.5px}
+  body.istouch #ultLabel{font-size:0}
+  body.istouch #ultLabel:after{content:"大招：右下按钮";font-size:11px}
+  @media (max-width:560px),(max-height:430px){
+    #hud{transform:scale(.78);transform-origin:top left}
+    #right{transform:scale(.78);transform-origin:top right}
+    #ultWrap{transform:scale(.8);transform-origin:bottom center}
+  }
+  @media (max-height:400px){
+    #touchBtns{gap:9px;right:10px;bottom:12px}
+    .tbtn{width:64px;height:64px}
+    .tbtn.tult{width:80px;height:80px}
+  }</style>
 </head>
 <body>
+
+<div id="boot">
+  <div class="boot-box">
+    <div class="boot-name">魔女黄昏</div>
+    <div class="boot-sub" id="bootSub">正在唤醒魔女…</div>
+    <div class="boot-bar"><i id="bootFill"></i></div>
+    <div class="boot-pct" id="bootPct">0%</div>
+  </div>
+</div>
+<script>
+/* 首屏预载：所有图片先过一遍，避免进场黑屏 / 语音未解锁 */
+(function () {
+  var FILES = ["bg_end_a.webp", "bg_end_b.webp", "bg_north.webp", "bg_p0.webp", "bg_p1.webp", "bg_p2.webp", "bg_p3.webp", "bg_p4.webp", "bg_p5.webp", "bg_p6.webp", "bg_palace_queen2.webp", "boss1b_final.webp", "boss2_final.webp", "boss3_final.webp", "boss4.webp", "boss5.webp", "boss6.webp", "boss7.webp", "d2_boss1.webp", "d2_boss2.webp", "d2_boss3.webp", "d2_boss4.webp", "d2_boss5.webp", "d2_boss6.webp", "d2_boss7.webp", "p3_boss1.webp", "p3_boss2.webp", "p3_boss3.webp", "p3_boss4.webp", "p3_boss5.webp", "p3_boss6.webp", "p3_boss7.webp", "queen.webp"];
+  var done = 0, total = FILES.length, finished = false;
+  var fill = document.getElementById('bootFill');
+  var pct = document.getElementById('bootPct');
+  var sub = document.getElementById('bootSub');
+  var boot = document.getElementById('boot');
+  function step() {
+    done++;
+    var p = Math.min(100, Math.round(done / total * 100));
+    fill.style.width = p + '%';
+    pct.textContent = p + '%';
+  }
+  function finish() {
+    if (finished) return;
+    finished = true;
+    sub.textContent = '准备就绪';
+    fill.style.width = '100%';
+    pct.textContent = '100%';
+    setTimeout(function () {
+      boot.classList.add('off');
+      setTimeout(function () { boot.style.display = 'none'; }, 480);
+    }, 180);
+  }
+  FILES.forEach(function (f) {
+    var im = new Image();
+    im.onload = step;
+    im.onerror = step;
+    im.src = f;
+  });
+  setTimeout(finish, 15000);           // 兜底：再慢也不卡死
+  var iv = setInterval(function () {
+    if (done >= total) { clearInterval(iv); finish(); }
+  }, 80);
+})();
+</script>
+
 <canvas id="cv"></canvas>
 
 <div id="hud">
@@ -246,14 +371,28 @@
   <div id="ultLabel">大招：空格 / 右键</div>
 </div>
 
+<div id="rotateHint">请横过手机<br><span>横屏才能好好打弹幕</span></div>
+
+<div id="touchUI">
+  <div id="stickZone">
+    <div id="stickBase"><div id="stickKnob"></div></div>
+  </div>
+  <div id="touchBtns">
+    <button class="tbtn tslow" id="tSlow">慢</button>
+    <button class="tbtn" id="tBlock">挡</button>
+    <button class="tbtn tult" id="tUlt">大招</button>
+  </div>
+</div>
+
 <div id="titleScreen" class="screen on">
   <button class="btn corner-btn" id="achBtnTitle">成就</button>
   <button class="btn corner-btn corner-2" id="setBtnTitle">设置</button>
   <h1>魔女黄昏</h1>
   <p class="sub">七位魔女 · 一枚猎杀令</p>
+  <p class="keys" id="touchHint">左下拖动移动　右下按钮：挡 / 大招　自动瞄准开火</p>
   <p class="keys">
     <span class="k">WASD / 方向键</span> 移动　<span class="k">鼠标</span> 瞄准（自动开火）<br>
-    <span class="k">左键</span> 无敌冲刺（3 秒冷却）　<span class="k">右键 / 空格</span> 释放大招<br>
+    <span class="k">左键</span> 格挡：清除身周弹幕（7 秒冷却）　<span class="k">右键 / 空格</span> 释放大招<br>
     <span class="k">Shift</span> 低速　<span class="k">1 – 7</span> 选择选项　<span class="k">Esc</span> 暂停
   </p>
   <div class="press-any" id="pressAny">按任意键开始</div>
@@ -288,6 +427,11 @@
     <button class="diffPick" id="diffN" data-i="0">普通</button>
     <button class="diffPick" id="diffH" data-i="1">困难</button>
     <button class="diffPick" id="diffI" data-i="2">疯狂</button>
+  </div>
+  <div class="setRow"><span>音效模式</span>
+    <button class="diffPick" id="sfxFull">完整</button>
+    <button class="diffPick" id="sfxSimple">简洁</button>
+    <button class="diffPick" id="sfxOff">关闭</button>
   </div>
   <div class="setRow"><span>剧情模式</span><input type="checkbox" id="storyChk">
     <i style="font-size:11.5px;color:#6c7d95;font-style:normal">魔女血量固定 30（看剧情用）</i></div>
@@ -385,24 +529,24 @@
   var CHARS = [
     {
       id: 'gunner', name: '枪手', ico: '🔫',
-      desc: '单发点射，射速快、射程远，最均衡',
-      dps: 'DPS 1.0',
+      desc: '单发点射，射速快、射程远；护盾自保居中',
+      dps: 'DPS 1.00',
       cd: 0.085, dmg: 3, cnt: 1, spread: 0, bspeed: 900, blife: 1.2,
       charge: 1.0, ult: '清道弹 + 3 秒护盾'
     },
     {
       id: 'hunter', name: '猎人', ico: '💥',
-      desc: '五发散弹，爆发极高，射程与枪手相当',
-      dps: 'DPS 1.5',
-      cd: 0.21, dmg: 2.2, cnt: 5, spread: 0.17, bspeed: 800, blife: 1.35,
+      desc: '五发散弹，贴身爆发高；无敌自保最强',
+      dps: 'DPS 0.88',
+      cd: 0.24, dmg: 1.5, cnt: 5, spread: 0.17, bspeed: 800, blife: 1.35,
       charge: 0.45, ult: '7 秒无敌'
     },
     {
       id: 'archer', name: '弓手', ico: '🏹',
-      desc: '长条箭矢，射速慢但单发极重，攻击判定宽',
-      dps: 'DPS 1.2',
-      cd: 0.19, dmg: 8, cnt: 1, spread: 0, bspeed: 1250, blife: 1.4, pierce: 1,
-      charge: 3.0, ult: '三连强射'
+      desc: '长条箭矢，单发最重、判定宽；自保最弱',
+      dps: 'DPS 1.24',
+      cd: 0.16, dmg: 7, cnt: 1, spread: 0, bspeed: 1250, blife: 1.4, pierce: 1,
+      charge: 2.2, ult: '三连强射 + 短暂无敌'
     }
   ];
   var charIndex = 0;
@@ -727,7 +871,7 @@
 
   var BOSSES = [
     { pid: 0, name: '血月魔女', real: '卡米拉', img: 'boss1b_final.webp', hurt: 'd2_boss1.webp', img3: 'p3_boss1.webp', hp: 5200, color: '#ff4d6d', color2: '#ff9a3d',
-      trait: '三体：残血后普攻变为三颗互相牵引的巨型血弹' },
+      trait: '引力：残血后普攻变为两颗互相牵引的巨型血弹' },
     { pid: 1, name: '冰咒魔女', real: '艾瑟琳', img: 'boss2_final.webp', hurt: 'd2_boss2.webp', img3: 'p3_boss2.webp', hp: 5600, color: '#7fd4ff', color2: '#a78bfa',
       trait: '霜华：每 7 秒追加三圈冰环' },
     { pid: 2, name: '闪金魔女', real: '塞拉菲娜', img: 'boss3_final.webp', hurt: 'd2_boss3.webp', img3: 'p3_boss3.webp', hp: 6000, color: '#ffd166', color2: '#fff3c4',
@@ -804,6 +948,32 @@
   var player = null, boss = null;
   var bullets = [], pbullets = [], parts = [], fx = [], pendingRings = [], bombs = [], pendingArrows = [], dmgTexts = [], vines = [], claws = [], lightWarn = null, lightShots = [], gears = [];
   var keys = {};
+  /* 平台能力层：换小游戏平台时只改这里 */
+  var Platform = {
+    name: 'web',
+    hasRewardAd: function () { return false; },      // 接 SDK 后返回 true
+    showRewardAd: function (cb) { cb(false); },      // 接 SDK 后播广告，回调 true=看完
+    storage: null                                    // 平台存储实现（getItem/setItem/removeItem）
+  };
+  var Store = (function () {
+    var mem = {};
+    function backend() { return Platform.storage || (typeof localStorage !== 'undefined' ? localStorage : null); }
+    return {
+      get: function (k) {
+        try { var b = backend(); return b ? b.getItem(k) : (k in mem ? mem[k] : null); }
+        catch (e) { return k in mem ? mem[k] : null; }
+      },
+      set: function (k, v) {
+        mem[k] = v;
+        try { var b = backend(); if (b) b.setItem(k, v); return true; } catch (e) { return false; }
+      },
+      del: function (k) {
+        delete mem[k];
+        try { var b = backend(); if (b) b.removeItem(k); } catch (e) {}
+      }
+    };
+  })();
+
   var mouseX = 0, mouseY = 0, mouseDown = false;
   var bossIndex, score, lives, timeAlive, shake, flash, phase, phaseTimer;
 var whiteFlashRamp = 1;   // 白闪渐入（0→1，避免瞬间刺眼）
@@ -851,12 +1021,12 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
   var showSaveBtn = false;
 
   function readSave() {
-    try { var s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+    try { var s = Store.get(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; }
   }
 
   function saveGame(silent) {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({
+      Store.set(SAVE_KEY, JSON.stringify({
         v: 1, char: charIndex, diff: DIFFS.indexOf(diff), diffIdx: chosenDiffIdx,
         defeated: defeatedPids.slice(), score: score, lives: lives, ts: Date.now()
       }));
@@ -1044,16 +1214,16 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
   function refreshTitleState() {
     var sv = readSave();
     if (sv) {
-      $pressAny.textContent = '按任意键继续';
+      $pressAny.textContent = document.body.classList.contains('istouch') ? '轻触屏幕继续' : '按任意键继续';
       $newRunBtn.style.display = 'inline-block';
     } else {
-      $pressAny.textContent = '按任意键开始';
+      $pressAny.textContent = document.body.classList.contains('istouch') ? '轻触屏幕开始' : '按任意键开始';
       $newRunBtn.style.display = 'none';
     }
   }
   $newRunBtn.onclick = function (e) {
     e.stopPropagation();
-    try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+    try { Store.del(SAVE_KEY); } catch (err) {}
     refreshTitleState();
     $title.classList.remove('on');
     openCharScreen();
@@ -1111,7 +1281,7 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     bullets = []; pbullets = []; parts = []; fx = []; pendingRings = []; bombs = []; pendingArrows = []; dmgTexts = []; vines = []; claws = []; lightWarn = null; lightShots = []; gears = [];
     timeAlive = 0; shake = 0; flash = 0; phaseTimer = 0;
     ultCharge = 0; bossTraitCd = (i === 0 ? 0 : 5 + i);
-    player = { x: W / 2, y: H - 110, r: 11, hit: 3.5, inv: 1.2, slow: false, cd: 0, shield: 0, invinc: 0, slowed: 0, dashCd: 0, dashT: 0, dashVX: 0, dashVY: 0 };
+    player = { x: W / 2, y: H - 110, r: 11, hit: 3.5, inv: 1.2, slow: false, cd: 0, shield: 0, invinc: 0, slowed: 0, blockCd: 0 };
     lives = 5;                 // 每场开打前回满命
     damagedThisFight = false;
     updateHUD();
@@ -1248,12 +1418,12 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     }
   }
 
-  /* 血月魔女：三体运动大弹 */
+  /* 血月魔女：双星引力大弹 */
   function fireThreeBody(conf) {
     if (!boss || !boss.alive) return;
     var base = Math.atan2(player.y - boss.y, player.x - boss.x);
-    for (var i = 0; i < 3; i++) {
-      var a = base + (i - 1) * 0.5;
+    for (var i = 0; i < 2; i++) {
+      var a = base + (i === 0 ? -0.32 : 0.32);
       var spd = 330;
       bullets.push({
         x: boss.x + Math.cos(a) * 52,
@@ -1311,10 +1481,11 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
       player.invinc = 7;
       hunterNova();
     } else {
-      // 弓手：三连强射，0.3 秒间隔
+      // 弓手：三连强射，0.3 秒间隔，期间短暂无敌
       for (var k = 0; k < 3; k++) {
         pendingArrows.push({ cd: k * 0.3 });
       }
+      player.inv = Math.max(player.inv, 1.0);
       flash = 0.2;
       shake = 8;
       spawnBurst(player.x, player.y, '#ffd166', 30, 300);
@@ -1329,7 +1500,7 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     pbullets.push({
       x: player.x, y: player.y,
       vx: Math.cos(ang) * 1500, vy: Math.sin(ang) * 1500,
-      r: 7, big: true, dmg: 42, life: 2.2, done: {}, arrow: true
+      r: 9, big: true, dmg: 58, life: 2.2, done: {}, arrow: true
     });
     spawnBurst(player.x + Math.cos(ang) * 20, player.y + Math.sin(ang) * 20, '#ffd166', 12, 240);
     shake = 6;
@@ -1378,11 +1549,7 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     if (k === ' ' && state === STATE.PLAY) castUlt();
     if (e.key === 'Escape' && (state === STATE.PLAY || state === STATE.PAUSE)) {
       if (state === STATE.PLAY) {
-        state = STATE.PAUSE;
-        var confPz = runList[bossIndex] || BOSSES[0];
-        $('pauseInfo').innerHTML = '第 ' + (bossIndex + 1) + ' / ' + runList.length + ' 位 · ' + confPz.name + (confPz.real ? ' ' + confPz.real : '') +
-          '<br><span style="font-size:12px;color:#8fa6c4">剩余 ' + Math.max(0, lives) + ' 条命 · 得分 ' + score + '</span>';
-        $('pauseScreen').classList.add('on');
+        openPauseMenu();
       } else {
         state = STATE.PLAY;
         $('pauseScreen').classList.remove('on');
@@ -1398,16 +1565,131 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
   cv.addEventListener('mousemove', function (e) { mouseX = e.clientX; mouseY = e.clientY; });
   cv.addEventListener('mousedown', function (e) {
     if (e.button === 2) { castUlt(); e.preventDefault(); return; }
-    if (e.button === 0) { mouseDown = true; tryDash(); e.preventDefault(); }
+    if (e.button === 0) { mouseDown = true; tryBlock(); e.preventDefault(); }
   });
   window.addEventListener('mouseup', function (e) { if (e.button === 0) mouseDown = false; });
+
+  /* ===================== 触屏 ===================== */
+  var touchMode = false;
+  var stick = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
+  var $stickZone = document.getElementById('stickZone');
+  var $stickBase = document.getElementById('stickBase');
+  var $stickKnob = document.getElementById('stickKnob');
+  var $touchUI = document.getElementById('touchUI');
+  var STICK_R = 58;
+
+  function enableTouch() {
+    if (touchMode) return;
+    touchMode = true;
+    $touchUI.classList.add('on');
+    document.body.classList.add('istouch');
+    if (typeof refreshTitleState === 'function') refreshTitleState();
+    var pa = document.getElementById('pressAny');
+    if (pa) pa.textContent = '轻触屏幕开始';
+    audioInit();
+  }
+  // 调试/预览：?touch=1 强制开启触屏层
+  window.__forceTouch = /[?&]touch=1/.test(location.search);
+  if (window.__forceTouch) enableTouch();
+  window.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || e.pointerType === 'pen' || window.__forceTouch) enableTouch();
+  }, true);
+
+  function checkOrient() {
+    document.body.classList.toggle('portrait', window.innerHeight > window.innerWidth);
+  }
+  window.addEventListener('resize', checkOrient);
+  window.addEventListener('orientationchange', function () { setTimeout(checkOrient, 120); });
+  checkOrient();
+  // iOS/安卓：任何触摸都让音频上下文醒来
+  var audioUnlocked = false;
+  function unlockAudioEl() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      var a = ensureMusicEl();
+      a.muted = true;
+      var pr = a.play();
+      if (pr && pr.then) pr.then(function () { a.pause(); a.currentTime = 0; a.muted = false; })
+                          .catch(function () { a.muted = false; });
+    } catch (e) {}
+  }
+  window.addEventListener('pointerdown', function () {
+    try { if (typeof AC !== 'undefined' && AC && AC.state === 'suspended') AC.resume(); } catch (err) {}
+    unlockAudioEl();                       // iOS：音频必须在手势里"热"一次
+  }, true);
+  window.addEventListener('keydown', function () { unlockAudioEl(); }, true);
+
+  function stickStart(e) {
+    if (!touchMode || state !== STATE.PLAY) return;
+    e.preventDefault();
+    stick.active = true; stick.id = e.pointerId;
+    stick.ox = e.clientX; stick.oy = e.clientY; stick.x = 0; stick.y = 0;
+    $stickBase.style.left = e.clientX + 'px';
+    $stickBase.style.top = e.clientY + 'px';
+    $stickBase.classList.add('on');
+    $stickKnob.style.transform = 'translate(-50%,-50%)';
+    try { $stickZone.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function stickMove(e) {
+    if (!stick.active || e.pointerId !== stick.id) return;
+    e.preventDefault();
+    var dx = e.clientX - stick.ox, dy = e.clientY - stick.oy;
+    var l = Math.hypot(dx, dy) || 1;
+    var m = Math.min(1, l / STICK_R);
+    stick.x = dx / l * m;
+    stick.y = dy / l * m;
+    var kx = dx / l * Math.min(l, STICK_R) * 0.62;
+    var ky = dy / l * Math.min(l, STICK_R) * 0.62;
+    $stickKnob.style.transform = 'translate(calc(-50% + ' + kx + 'px), calc(-50% + ' + ky + 'px))';
+  }
+  function stickEnd(e) {
+    if (!stick.active || e.pointerId !== stick.id) return;
+    stick.active = false; stick.id = null; stick.x = 0; stick.y = 0;
+    $stickBase.classList.remove('on');
+  }
+  $stickZone.addEventListener('pointerdown', stickStart);
+  $stickZone.addEventListener('pointermove', stickMove);
+  $stickZone.addEventListener('pointerup', stickEnd);
+  $stickZone.addEventListener('pointercancel', stickEnd);
+  $stickZone.addEventListener('pointerleave', function (e) { if (stick.active && e.pointerId === stick.id) stickEnd(e); });
+
+  var $tBlock = document.getElementById('tBlock');
+  var $tUlt = document.getElementById('tUlt');
+  var $tSlow = document.getElementById('tSlow');
+  var touchSlow = false;
+  $tBlock.addEventListener('pointerdown', function (e) { e.preventDefault(); mouseDown = true; tryBlock(); });
+  $tBlock.addEventListener('pointerup', function () { mouseDown = false; });
+  $tBlock.addEventListener('pointercancel', function () { mouseDown = false; });
+  $tUlt.addEventListener('pointerdown', function (e) { e.preventDefault(); castUlt(); });
+  $tSlow.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    touchSlow = !touchSlow;
+    keys['shift'] = touchSlow;
+    $tSlow.classList.toggle('on', touchSlow);
+  });
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   window.addEventListener('blur', function () {
     keys = {}; mouseDown = false;
     if (player) player.slow = false;
   });
+  function openPauseMenu() {
+    if (state !== STATE.PLAY) return;
+    state = STATE.PAUSE;
+    var confPz = runList[bossIndex] || BOSSES[0];
+    $('pauseInfo').innerHTML = '正在讨伐：' + confPz.name + (confPz.real ? ' ' + confPz.real : '') +
+      '<br><span style="font-size:12px;color:#8fa6c4">已征服 ' + defeatedPids.length + ' / 7 位 · 剩余 ' +
+      Math.max(0, lives) + ' 条命 · 得分 ' + score + '</span>';
+    $('pauseScreen').classList.add('on');
+  }
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { keys = {}; mouseDown = false; if (player) player.slow = false; }
+    if (document.hidden) {
+      keys = {}; mouseDown = false; touchSlow = false;
+      if ($tSlow) $tSlow.classList.remove('on');
+      if (player) player.slow = false;
+      if (stick.active) { stick.active = false; stick.id = null; stick.x = 0; stick.y = 0; $stickBase.classList.remove('on'); }
+      openPauseMenu();                       // 切后台自动暂停，回来不会白丢命
+    }
   });
   // 开始 → 选人界面
   $pressAny.onclick = function () {
@@ -1508,7 +1790,7 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     endingBranch = branch;
     bgmStop();
     sfxWin();
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { Store.del(SAVE_KEY); } catch (e) {}
     var A = branch === 'A';
     $('endBg').src = A ? 'bg_end_a.webp' : 'bg_end_b.webp';
     $('endTitle').textContent = A ? '北境的新王' : '王城的婚礼';
@@ -1542,7 +1824,7 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     $('endScreen').classList.remove('on');
     bullets.length = 0; pbullets.length = 0; parts.length = 0; fx.length = 0;
     bombs.length = 0; gears.length = 0; vines.length = 0; claws.length = 0;
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { Store.del(SAVE_KEY); } catch (e) {}
     state = STATE.TITLE;
     $title.classList.add('on');
     refreshTitleState();
@@ -1554,15 +1836,15 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
 
   function saveSettings() {
     try {
-      localStorage.setItem(SET_KEY, JSON.stringify({
+      Store.set(SET_KEY, JSON.stringify({
         bgm: volBGM, sfx: volSFX, bgmOn: bgmOn, shakeOn: shakeOn, dmgNumOn: dmgNumOn,
-        diffIdx: chosenDiffIdx, autoSave: autoSave, storyEasy: storyModeEasy
+        diffIdx: chosenDiffIdx, autoSave: autoSave, storyEasy: storyModeEasy, sfxMode: sfxMode, sfxVer: 2
       }));
     } catch (e) {}
   }
   function loadSettings() {
     try {
-      var raw = localStorage.getItem(SET_KEY);
+      var raw = Store.get(SET_KEY);
       if (!raw) return;
       var o = JSON.parse(raw);
       if (typeof o.bgm === 'number') volBGM = o.bgm;
@@ -1573,6 +1855,8 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
       if (typeof o.diffIdx === 'number') chosenDiffIdx = o.diffIdx;
       if (typeof o.autoSave === 'boolean') autoSave = o.autoSave;
       if (typeof o.storyEasy === 'boolean') storyModeEasy = o.storyEasy;
+      if (typeof o.sfxMode === 'string') sfxMode = o.sfxMode;
+      if (o.sfxVer !== 2) { sfxMode = 'off'; }   // 旧版本存档统一迁移到关闭
       pendingDiff = DIFFS[chosenDiffIdx] || DIFFS[1];
     } catch (e) {}
   }
@@ -1581,7 +1865,13 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
       $(id).classList.toggle('on', i === chosenDiffIdx);
     });
   }
+  function syncSfxPick() {
+    $('sfxFull').classList.toggle('on', sfxMode === 'full');
+    $('sfxSimple').classList.toggle('on', sfxMode === 'simple');
+    $('sfxOff').classList.toggle('on', sfxMode === 'off');
+  }
   function syncSettingsUI() {
+    syncSfxPick();
     syncDiffPick();
     $('bgmVol').value = Math.round(volBGM * 100);
     $('bgmVal').textContent = Math.round(volBGM * 100);
@@ -1619,6 +1909,14 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
       syncDiffPick();
       saveSettings();
       sfxClick();
+    };
+  });
+  [['sfxFull', 'full'], ['sfxSimple', 'simple'], ['sfxOff', 'off']].forEach(function (pair) {
+    $(pair[0]).onclick = function () {
+      sfxMode = pair[1];
+      syncSfxPick();
+      saveSettings();
+      if (sfxMode !== 'off') sfxClick();
     };
   });
   $('storyChk').onchange = function () { storyModeEasy = this.checked; saveSettings(); };
@@ -1670,17 +1968,17 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     { id: 'all_clear',  n: '七咒尽灭', d: '击败全部七位魔女' }
   ];
   function readAch() {
-    try { return JSON.parse(localStorage.getItem(ACH_KEY) || '[]'); } catch (e) { return []; }
+    try { return JSON.parse(Store.get(ACH_KEY) || '[]'); } catch (e) { return []; }
   }
   function writeAch(list) {
-    try { localStorage.setItem(ACH_KEY, JSON.stringify(list)); } catch (e) {}
+    try { Store.set(ACH_KEY, JSON.stringify(list)); } catch (e) {}
   }
   function readStats() {
-    try { return JSON.parse(localStorage.getItem(STAT_KEY) || '{"charWins":{}}'); }
+    try { return JSON.parse(Store.get(STAT_KEY) || '{"charWins":{}}'); }
     catch (e) { return { charWins: {} }; }
   }
   function writeStats(o) {
-    try { localStorage.setItem(STAT_KEY, JSON.stringify(o)); } catch (e) {}
+    try { Store.set(STAT_KEY, JSON.stringify(o)); } catch (e) {}
   }
   function unlockAch(id) {
     var list = readAch();
@@ -1703,14 +2001,28 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     }, 2600);
   }
 
-  /* ===================== 音频（程序合成，无素材文件） ===================== */
-  var AC = null, masterBus = null, sfxBus = null, bgmBus = null;
-  var volBGM = 0.30, volSFX = 0.55, bgmOn = true, shakeOn = true, dmgNumOn = true;
-  var chosenDiffIdx = 1;   // 难度（在设置里选）
-  var autoSave = true;     // 每征服一位魔女自动存档
-  var storyModeEasy = false;   // 剧情模式：魔女血量固定 30
-  var bgmTimer = null, bgmStep = 0, bgmTempo = 280, bgmIntense = 0;
+  /* ===================== 音频（程序合成 · 暗黑奇幻风格） ===================== */
+  var AC = null, masterBus = null, sfxBus = null, bgmBus = null, revBus = null;
+  var volBGM = 0.30, volSFX = 0.45, bgmOn = true, shakeOn = true, dmgNumOn = true;
+  var chosenDiffIdx = 1;
+  var autoSave = true;
+  var storyModeEasy = false;
+  var sfxMode = 'off';      // full / simple / off（默认关闭，只留 BGM）
+  var bgmTimer = null, bgmStep = 0, bgmTempo = 640, bgmIntense = 0, bgmChord = 0;
   var _lastShot = 0, _lastTick = 0;
+
+  /* 合成一个 2 秒衰减噪声脉冲，当"大厅混响"用 */
+  function makeImpulse(sec, decay) {
+    var len = Math.floor(AC.sampleRate * sec);
+    var buf = AC.createBuffer(2, len, AC.sampleRate);
+    for (var ch = 0; ch < 2; ch++) {
+      var d = buf.getChannelData(ch);
+      for (var i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      }
+    }
+    return buf;
+  }
 
   function audioInit() {
     if (AC) { if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} } return; }
@@ -1719,144 +2031,327 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     try {
       AC = new Ctor();
       masterBus = AC.createGain(); masterBus.gain.value = 0.85; masterBus.connect(AC.destination);
+
+      // 混响总线
+      var conv = AC.createConvolver();
+      conv.buffer = makeImpulse(2.4, 2.6);
+      var revGain = AC.createGain(); revGain.gain.value = 0.34;
+      conv.connect(revGain); revGain.connect(masterBus);
+      revBus = conv;
+
       sfxBus = AC.createGain(); sfxBus.gain.value = volSFX; sfxBus.connect(masterBus);
       bgmBus = AC.createGain(); bgmBus.gain.value = bgmOn ? volBGM : 0; bgmBus.connect(masterBus);
     } catch (e) { AC = null; }
   }
 
-  function tone(freq, dur, type, vol, slideTo, delay) {
+  /* 物理建模：Karplus-Strong 拨弦（模拟真实弦振动，最像"乐器"） */
+  function pluck(freq, dur, vol, opt) {
     if (!AC || !sfxBus) return;
-    var t0 = AC.currentTime + (delay || 0);
-    var o = AC.createOscillator(), g = AC.createGain();
-    o.type = type || 'square';
-    o.frequency.setValueAtTime(freq, t0);
-    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(24, slideTo), t0 + dur);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g); g.connect(sfxBus);
-    o.start(t0); o.stop(t0 + dur + 0.03);
+    opt = opt || {};
+    var sr = AC.sampleRate;
+    var N = Math.max(2, Math.floor(sr / freq));
+    var len = Math.max(1, Math.floor(sr * dur));
+    var buf = AC.createBuffer(1, len, sr);
+    var d = buf.getChannelData(0);
+
+    var ring = new Float32Array(N);
+    for (var i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1;
+
+    // bright 越低越"闷"，越高越"亮"
+    var damp = opt.bright === undefined ? 0.985 : opt.bright;
+    var idx = 0, prev = 0;
+    for (var n = 0; n < len; n++) {
+      var cur = ring[idx];
+      var nxt = (cur + prev) * 0.5 * damp;
+      prev = cur;
+      ring[idx] = nxt;
+      d[n] = cur;
+      idx = (idx + 1) % N;
+    }
+
+    var src = AC.createBufferSource();
+    src.buffer = buf;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(Math.max(0.0002, vol), AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+    src.connect(g); g.connect(sfxBus);
+    if (opt.rev && revBus) { var rg = AC.createGain(); rg.gain.value = opt.rev; g.connect(rg); rg.connect(revBus); }
+    src.start();
   }
 
-  function noiseBurst(dur, vol, hz, delay) {
+  /* 基础发声：type 波形 / filt 低通截止 / rev 混响量 / slide 滑音目标 */
+  function tone(freq, dur, type, vol, slideTo, delay, opt) {
     if (!AC || !sfxBus) return;
+    opt = opt || {};
+    var t0 = AC.currentTime + (delay || 0);
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(24, slideTo), t0 + dur);
+
+    var node = o;
+    if (opt.filt) {
+      var f = AC.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(opt.filt, t0);
+      if (opt.filtTo) f.frequency.exponentialRampToValueAtTime(Math.max(80, opt.filtTo), t0 + dur);
+      f.Q.value = opt.q || 0.7;
+      o.connect(f); node = f;
+    }
+
+    var atk = opt.atk === undefined ? 0.008 : opt.atk;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    node.connect(g); g.connect(sfxBus);
+
+    if (opt.rev && revBus) {
+      var rg = AC.createGain(); rg.gain.value = opt.rev;
+      g.connect(rg); rg.connect(revBus);
+    }
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+
+  /* 噪声：过带通/低通，做风声、爆炸、金属摩擦 */
+  function noiseBurst(dur, vol, hz, delay, opt) {
+    if (!AC || !sfxBus) return;
+    opt = opt || {};
     var t0 = AC.currentTime + (delay || 0);
     var len = Math.max(1, Math.floor(AC.sampleRate * dur));
     var buf = AC.createBuffer(1, len, AC.sampleRate);
     var d = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, opt.curve || 2);
     var src = AC.createBufferSource(); src.buffer = buf;
-    var flt = AC.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = hz || 1600;
+    var flt = AC.createBiquadFilter();
+    flt.type = opt.type || 'lowpass';
+    flt.frequency.setValueAtTime(hz || 1600, t0);
+    if (opt.hzTo) flt.frequency.exponentialRampToValueAtTime(Math.max(80, opt.hzTo), t0 + dur);
+    flt.Q.value = opt.q || 0.8;
     var g = AC.createGain(); g.gain.value = vol;
     src.connect(flt); flt.connect(g); g.connect(sfxBus);
+    if (opt.rev && revBus) { var rg = AC.createGain(); rg.gain.value = opt.rev; g.connect(rg); rg.connect(revBus); }
     src.start(t0);
   }
 
-  /* ---- 音效 ---- */
-  function sfxShoot() {
-    if (!AC) return;
-    var now = AC.currentTime;
-    if (now - _lastShot < 0.075) return;
-    _lastShot = now;
-    tone(1250, 0.045, 'square', 0.03, 620);
-  }
-  function sfxHitTick() {
-    if (!AC) return;
-    var now = AC.currentTime;
-    if (now - _lastTick < 0.05) return;
-    _lastTick = now;
-    noiseBurst(0.03, 0.035, 3200);
-  }
-  function sfxExplode() {
-    noiseBurst(0.5, 0.5, 900);
-    tone(120, 0.45, 'sine', 0.28, 40);
-  }
-  function sfxHurt() {
-    tone(420, 0.22, 'sawtooth', 0.26, 90);
-    noiseBurst(0.16, 0.22, 1200);
-  }
-  function sfxDash() {
-    tone(300, 0.16, 'sine', 0.16, 1400);
-    noiseBurst(0.1, 0.1, 2600);
-  }
-  function sfxUlt() {
-    tone(180, 0.5, 'sawtooth', 0.22, 900);
-    tone(360, 0.5, 'square', 0.1, 1500, 0.03);
-    noiseBurst(0.35, 0.2, 1400);
-  }
-  function sfxStun() {
-    tone(900, 0.14, 'square', 0.2, 300);
-    tone(600, 0.2, 'triangle', 0.16, 200, 0.08);
-    noiseBurst(0.3, 0.24, 2400);
-  }
-  function sfxPhase() {
-    tone(70, 0.9, 'sawtooth', 0.3, 40);
-    tone(140, 0.7, 'square', 0.12, 60, 0.05);
-    noiseBurst(0.9, 0.3, 700);
-  }
-  function sfxClick() { tone(880, 0.05, 'square', 0.06, 660); }
-  function sfxDlg() { tone(1500, 0.03, 'square', 0.035, 1100); }
-  function sfxWin() {
-    var seq = [523, 659, 784, 1046];
-    for (var i = 0; i < seq.length; i++) tone(seq[i], 0.3, 'square', 0.12, null, i * 0.12);
-  }
-  function sfxLose() {
-    var seq = [392, 330, 262, 196];
-    for (var i = 0; i < seq.length; i++) tone(seq[i], 0.35, 'triangle', 0.14, null, i * 0.14);
+  /* ---- 音效：现代极简（正弦/三角 + 低通，低音量、短尾音） ---- */
+  function sfxEnabled(level) {
+    if (sfxMode === 'off') return false;
+    if (sfxMode === 'simple' && level === 'fine') return false;
+    return true;
   }
 
-  /* ---- BGM：程序合成的循环小调 ---- */
-  var BGM_SEQ = [0, 3, 7, 10, 7, 3, 0, 5, 0, 3, 7, 12, 10, 7, 3, 0];
+  function sfxShoot() {
+    if (!sfxEnabled('fine')) return;
+    if (!AC) return;
+    var now = AC.currentTime;
+    if (now - _lastShot < 0.13) return;
+    _lastShot = now;
+    // 很轻的"呼"：低通噪声 + 一点低频
+    noiseBurst(0.04, 0.018, 800, 0, { hzTo: 420, curve: 3.4 });
+    tone(200, 0.05, 'sine', 0.016, 150, 0, { filt: 600 });
+  }
+  function sfxHitTick() {
+    if (!sfxEnabled('fine')) return;
+    if (!AC) return;
+    var now = AC.currentTime;
+    if (now - _lastTick < 0.07) return;
+    _lastTick = now;
+    tone(170, 0.05, 'sine', 0.022, 120, 0, { filt: 520 });
+  }
+  function sfxExplode() {
+    if (!sfxEnabled('core')) return;
+    tone(58, 0.7, 'sine', 0.22, 34, 0, { rev: 0.3 });
+    noiseBurst(0.5, 0.15, 520, 0, { hzTo: 110, curve: 1.6, rev: 0.25 });
+    tone(140, 0.32, 'triangle', 0.06, 62, 0.02, { filt: 340 });
+  }
+  function sfxHurt() {
+    if (!sfxEnabled('core')) return;
+    tone(150, 0.26, 'triangle', 0.10, 70, 0, { filt: 360, filtTo: 140 });
+    noiseBurst(0.14, 0.06, 340, 0, { curve: 1.9 });
+  }
+  /* 格挡：干净的三音钟（不做高频泛音，不做长尾） */
+  function sfxBlock() {
+    if (!sfxEnabled('core')) return;
+    [700, 1050, 1400].forEach(function (f, i) {
+      tone(f, 0.34 - i * 0.06, 'sine', 0.055 / (i + 1), null, i * 0.006, { rev: 0.45 });
+    });
+    noiseBurst(0.05, 0.03, 1500, 0, { curve: 3.4 });
+  }
+  function sfxUlt() {
+    if (!sfxEnabled('core')) return;
+    // 气声上扬
+    noiseBurst(0.38, 0.075, 380, 0, { hzTo: 1900, curve: 1.5, rev: 0.2 });
+    tone(120, 0.42, 'sine', 0.07, 280, 0, { filt: 700 });
+  }
+  function sfxStun() {
+    if (!sfxEnabled('core')) return;
+    [520, 780].forEach(function (f, i) {
+      tone(f, 0.4 - i * 0.08, 'sine', 0.05 / (i + 1), null, i * 0.05, { rev: 0.4 });
+    });
+  }
+  function sfxPhase() {
+    if (!sfxEnabled('core')) return;
+    tone(46, 1.4, 'sawtooth', 0.14, 34, 0, { filt: 220, filtTo: 70, atk: 0.28, rev: 0.4 });
+    noiseBurst(1.0, 0.07, 420, 0, { hzTo: 120, curve: 1.6, rev: 0.35 });
+  }
+  function sfxClick() {
+    if (!sfxEnabled('core')) return;
+    tone(640, 0.07, 'sine', 0.035, 540, 0, { filt: 1200, rev: 0.1 });
+  }
+  function sfxDlg() {
+    if (!sfxEnabled('fine')) return;
+    tone(820, 0.05, 'sine', 0.018, 700, 0, { filt: 1400 });
+  }
+  function sfxWin() {
+    if (!sfxEnabled('core')) return;
+    [392, 494, 587].forEach(function (f, i) {
+      tone(f, 0.75, 'sine', 0.06, null, i * 0.13, { rev: 0.35 });
+    });
+  }
+  function sfxLose() {
+    if (!sfxEnabled('core')) return;
+    [330, 262, 196].forEach(function (f, i) {
+      tone(f, 0.9, 'sine', 0.07, null, i * 0.16, { rev: 0.4, filt: 700 });
+    });
+  }
+
+  /* ---- BGM：小调和弦垫 + 低音 + 稀疏钟琴，慢速 ---- */
+  var BGM_CHORDS = [
+    [220, 261.6, 329.6],    // Am
+    [174.6, 220, 261.6],    // F
+    [195.9, 246.9, 293.7],  // G
+    [164.8, 207.7, 246.9]   // E
+  ];
+  var BGM_BELL = [880, 1046.5, 1174.7, 1318.5, 1568];
+
+  /* ---- 音乐文件槽：music\battle.mp3 等文件存在就用文件，否则回退到合成 BGM ---- */
+  var musicEl = null, musicMode = 'none';   // 'file' | 'synth' | 'none'
+
+  function ensureMusicEl() {
+    if (musicEl) return musicEl;
+    musicEl = new Audio();
+    musicEl.loop = true;
+    musicEl.preload = 'auto';
+    return musicEl;
+  }
+
+  function tryPlayMusicFile(src, fallback) {
+    var a = ensureMusicEl();
+    var ok = false;
+    var onErr = function () {
+      if (ok) return;
+      musicMode = 'none';
+      if (fallback) fallback();
+    };
+    a.onerror = onErr;
+    a.oncanplaythrough = function () {
+      if (ok) return;
+      ok = true;
+      musicMode = 'file';
+      a.volume = bgmOn ? volBGM : 0;
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () { if (!ok) onErr(); });
+    };
+    a.src = src;
+    a.load();
+  }
+
   function bgmStart() {
     audioInit();
+    if (bgmTimer) return;
+    // 先试文件（异步），失败再起合成 BGM
+    tryPlayMusicFile('music/battle.mp3', function () { startSynthBgm(); });
+  }
+
+  function startSynthBgm() {
+    audioInit();
     if (!AC || bgmTimer) return;
-    bgmStep = 0;
+    musicMode = 'synth';
+    bgmStep = 0; bgmChord = 0;
     bgmTimer = setInterval(bgmTick, bgmTempo);
   }
   function bgmStop() {
     if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    if (musicEl) { try { musicEl.pause(); } catch (e) {} }
+    musicMode = 'none';
   }
   function bgmSetIntense(v) {
     bgmIntense = v ? 1 : 0;
-    var want = v ? 200 : 280;
-    if (want !== bgmTempo && bgmTimer) {
+    var want = v ? 460 : 640;
+    if (want !== bgmTempo) {
       bgmTempo = want;
-      clearInterval(bgmTimer);
-      bgmTimer = setInterval(bgmTick, bgmTempo);
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = setInterval(bgmTick, bgmTempo); }
     }
-    bgmTempo = want;
   }
+
+  /* 一层和弦垫：三个音，慢起慢收，走低通 */
+  function padChord(freqs, dur, vol) {
+    if (!AC || !bgmBus) return;
+    var t0 = AC.currentTime;
+    freqs.forEach(function (f, i) {
+      [-4, 4].forEach(function (detune) {
+        var o = AC.createOscillator(), g = AC.createGain(), flt = AC.createBiquadFilter();
+        o.type = 'sawtooth';
+        o.frequency.value = f;
+        o.detune.value = detune;
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(bgmIntense ? 1100 : 700, t0);
+        flt.Q.value = 0.6;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(vol / (i + 2), t0 + 0.6);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.connect(flt); flt.connect(g); g.connect(bgmBus);
+        if (revBus) { var rg = AC.createGain(); rg.gain.value = 0.5; g.connect(rg); rg.connect(revBus); }
+        o.start(t0); o.stop(t0 + dur + 0.05);
+      });
+    });
+  }
+
+
+  /* BGM 专用拨弦（接 bgmBus） */
+  function pluckBgm(freq, vol, dur) {
+    if (!AC || !bgmBus) return;
+    var sr = AC.sampleRate;
+    var N = Math.max(2, Math.floor(sr / freq));
+    var len = Math.max(1, Math.floor(sr * (dur || 0.9)));
+    var buf = AC.createBuffer(1, len, sr);
+    var d = buf.getChannelData(0);
+    var ring = new Float32Array(N);
+    for (var i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1;
+    var idx = 0, prev = 0;
+    for (var n = 0; n < len; n++) {
+      var cur = ring[idx];
+      var nxt = (cur + prev) * 0.5 * 0.995;
+      prev = cur; ring[idx] = nxt; d[n] = cur;
+      idx = (idx + 1) % N;
+    }
+    var src = AC.createBufferSource(); src.buffer = buf;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(Math.max(0.0002, vol), AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + (dur || 0.9));
+    src.connect(g); g.connect(bgmBus);
+    if (revBus) { var rg = AC.createGain(); rg.gain.value = 0.85; g.connect(rg); rg.connect(revBus); }
+    src.start();
+  }
+
   function bgmTick() {
     if (!AC || !bgmOn || !bgmBus) return;
-    var root = 110;
-    var n = BGM_SEQ[bgmStep % BGM_SEQ.length];
-    var t0 = AC.currentTime;
-    // 低音
     if (bgmStep % 4 === 0) {
-      var o1 = AC.createOscillator(), g1 = AC.createGain();
-      o1.type = 'triangle'; o1.frequency.value = root / 2;
-      g1.gain.setValueAtTime(0.0001, t0);
-      g1.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02);
-      g1.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
-      o1.connect(g1); g1.connect(bgmBus); o1.start(t0); o1.stop(t0 + 0.45);
+      bgmChord = (bgmChord + 1) % BGM_CHORDS.length;
+      padChord(BGM_CHORDS[bgmChord], (bgmTempo * 4) / 1000, 0.09);
+      // 低音
+      var b = AC.createOscillator(), bg = AC.createGain();
+      b.type = 'sine'; b.frequency.value = BGM_CHORDS[bgmChord][0] / 2;
+      bg.gain.setValueAtTime(0.0001, AC.currentTime);
+      bg.gain.exponentialRampToValueAtTime(0.13, AC.currentTime + 0.08);
+      bg.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + (bgmTempo * 3.4) / 1000);
+      b.connect(bg); bg.connect(bgmBus);
+      b.start(); b.stop(AC.currentTime + (bgmTempo * 3.6) / 1000);
     }
-    // 琶音
-    var o2 = AC.createOscillator(), g2 = AC.createGain();
-    o2.type = 'square';
-    o2.frequency.value = root * Math.pow(2, n / 12) * 2;
-    g2.gain.setValueAtTime(0.0001, t0);
-    g2.gain.exponentialRampToValueAtTime(bgmIntense ? 0.05 : 0.035, t0 + 0.008);
-    g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
-    o2.connect(g2); g2.connect(bgmBus); o2.start(t0); o2.stop(t0 + 0.24);
-    // 高音点缀（激烈时）
-    if (bgmIntense && bgmStep % 2 === 0) {
-      var o3 = AC.createOscillator(), g3 = AC.createGain();
-      o3.type = 'triangle';
-      o3.frequency.value = root * Math.pow(2, n / 12) * 4;
-      g3.gain.setValueAtTime(0.0001, t0);
-      g3.gain.exponentialRampToValueAtTime(0.03, t0 + 0.008);
-      g3.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
-      o3.connect(g3); g3.connect(bgmBus); o3.start(t0); o3.stop(t0 + 0.18);
+    // 稀疏竖琴（每两拍一次，拨弦音色）
+    if (bgmStep % 2 === 0 && Math.random() < 0.72) {
+      var f = BGM_BELL[Math.floor(Math.random() * BGM_BELL.length)];
+      pluckBgm(f, bgmIntense ? 0.05 : 0.035, 0.95);
     }
     bgmStep++;
   }
@@ -1864,6 +2359,7 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
   function applyAudioSettings() {
     if (sfxBus) sfxBus.gain.value = volSFX;
     if (bgmBus) bgmBus.gain.value = bgmOn ? volBGM : 0;
+    if (musicEl) musicEl.volume = bgmOn ? volBGM : 0;
   }
 
   /* ===================== 弹幕 ===================== */
@@ -2031,40 +2527,25 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
   /* ===================== 玩家 ===================== */
   function playerUpdate(dt) {
     if (player.slowed > 0) player.slowed -= dt;
-    if (player.dashCd > 0) player.dashCd -= dt;
+    if (player.blockCd > 0) player.blockCd -= dt;
     // 低速状态每帧从按键推导，避免漏掉 keyup 导致永久变慢
     player.slow = !!(keys['shift'] || keys['shiftleft'] || keys['shiftright']);
 
-    // 冲刺中：高速位移，忽略减速
-    if (player.dashT > 0) {
-      player.dashT -= dt;
-      player.x += player.dashVX * dt;
-      player.y += player.dashVY * dt;
-      if (Math.random() < 0.6) {
-        parts.push({ x: player.x, y: player.y, vx: 0, vy: 0, life: 0.25, max: 0.25,
-          color: '#7fd4ff', r: 5 });
-      }
-      player.x = Math.max(14, Math.min(W - 14, player.x));
-      player.y = Math.max(14, Math.min(H - 14, player.y));
-      // 冲刺结束：给一小段无敌，避免落地瞬间被弹幕糊脸
-      if (player.dashT <= 0) {
-        player.dashT = 0;
-        player.inv = Math.max(player.inv, 0.35);
-        spawnBurst(player.x, player.y, '#7fd4ff', 10, 160);
-      }
-      return;
-    }
-
     var spd = (player.slow ? 130 : 300) * (player.slowed > 0 ? 0.55 : 1);
     var dx = 0, dy = 0;
-    if (keys['a'] || keys['arrowleft']) dx -= 1;
-    if (keys['d'] || keys['arrowright']) dx += 1;
-    if (keys['w'] || keys['arrowup']) dy -= 1;
-    if (keys['s'] || keys['arrowdown']) dy += 1;
+    if (stick.active) {
+      dx = stick.x; dy = stick.y;          // 摇杆：模拟量，本来就是 0~1
+    } else {
+      if (keys['a'] || keys['arrowleft']) dx -= 1;
+      if (keys['d'] || keys['arrowright']) dx += 1;
+      if (keys['w'] || keys['arrowup']) dy -= 1;
+      if (keys['s'] || keys['arrowdown']) dy += 1;
+    }
     if (dx || dy) {
       var l = Math.hypot(dx, dy);
-      player.x += dx / l * spd * dt;
-      player.y += dy / l * spd * dt;
+      if (l > 1) { dx /= l; dy /= l; }     // 键盘斜向归一，摇杆保留幅度
+      player.x += dx * spd * dt;
+      player.y += dy * spd * dt;
     }
     player.x = Math.max(14, Math.min(W - 14, player.x));
     player.y = Math.max(14, Math.min(H - 14, player.y));
@@ -2093,7 +2574,9 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     if (player.cd <= 0 && boss && boss.alive) {
       var ch = CHARS[charIndex];
       player.cd = ch.cd;
-      var baseA = Math.atan2(mouseY - player.y, mouseX - player.x);
+      var aimX = mouseX, aimY = mouseY;
+      if (touchMode && boss && boss.alive) { aimX = boss.x; aimY = boss.y; }   // 触屏：自动瞄准 Boss
+      var baseA = Math.atan2(aimY - player.y, aimX - player.x);
       sfxShoot();
       for (var ci = 0; ci < ch.cnt; ci++) {
         var off = (ci - (ch.cnt - 1) / 2) * ch.spread +
@@ -2104,35 +2587,44 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
           y: player.y + Math.sin(a2) * (player.r + 4),
           vx: Math.cos(a2) * ch.bspeed,
           vy: Math.sin(a2) * ch.bspeed,
-          r: ch.id === 'hunter' ? 3 : 3.5,
+          r: ch.id === 'hunter' ? 3 : (ch.id === 'archer' ? 6 : 3.5),
           dmg: ch.dmg, life: ch.blife, kind: ch.id, angle: a2
         });
       }
     }
   }
 
-  /* 无敌冲刺（左键，2 秒冷却） */
-  function tryDash() {
+  /* 格挡（左键）：清掉身边一圈弹幕，短暂无敌 */
+  var BLOCK_R = 118, BLOCK_CD = 7.0, BLOCK_INV = 0.45;
+  function tryBlock() {
     if (state !== STATE.PLAY || !player) return;
-    if (player.dashCd > 0 || player.dashT > 0) return;
-    var ddx = 0, ddy = 0;
-    if (keys['a'] || keys['arrowleft']) ddx -= 1;
-    if (keys['d'] || keys['arrowright']) ddx += 1;
-    if (keys['w'] || keys['arrowup']) ddy -= 1;
-    if (keys['s'] || keys['arrowdown']) ddy += 1;
-    if (!ddx && !ddy) { ddx = mouseX - player.x; ddy = mouseY - player.y; }
-    var dl = Math.hypot(ddx, ddy) || 1;
-    player.dashVX = ddx / dl * 1000;
-    player.dashVY = ddy / dl * 1000;
-    player.dashT = 0.16;
-    player.dashCd = 3.0;
-    spawnBurst(player.x, player.y, '#7fd4ff', 16, 240);
-    fx.push({ x: player.x, y: player.y, r: 10, maxR: 90, life: 0.3, max: 0.3, color: '#7fd4ff' });
+    if (player.blockCd > 0) return;
+    player.blockCd = BLOCK_CD;
+
+    // 清掉范围内的弹幕
+    var cleared = 0;
+    for (var i = bullets.length - 1; i >= 0; i--) {
+      var b = bullets[i];
+      if (Math.hypot(b.x - player.x, b.y - player.y) < BLOCK_R + b.r) {
+        spawnBurst(b.x, b.y, '#bfe9ff', 3, 170);
+        bullets.splice(i, 1);
+        cleared++;
+      }
+    }
+
+    // 视觉：一圈冲击波 + 光罩
+    fx.push({ x: player.x, y: player.y, r: 14, maxR: BLOCK_R, life: 0.34, max: 0.34, color: '#9fe0ff' });
+    fx.push({ x: player.x, y: player.y, r: 8, maxR: BLOCK_R * 0.72, life: 0.46, max: 0.46, color: '#ffffff' });
+    spawnBurst(player.x, player.y, '#a5e8ff', 22, 300);
+
+    player.inv = Math.max(player.inv, BLOCK_INV);
+    shake = 6;
+    sfxBlock();
+    if (cleared > 0) score += cleared;
   }
 
   function hitPlayer() {
     if (player.inv > 0) return;
-    if (player.dashT > 0) return;   // 冲刺无敌
     if (player.invinc > 0) { spawnBurst(player.x, player.y, '#ffd166', 8, 180); return; }
     if (player.shield > 0) { spawnBurst(player.x, player.y, '#7fd4ff', 10, 200); return; }
     lives--;
@@ -2146,8 +2638,9 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
       state = STATE.OVER;
       sfxLose(); bgmStop();
       $('overTitle').textContent = '被击坠';
-      $('overInfo').innerHTML = '倒在第 ' + (bossIndex + 1) + ' 位魔女「' + (runList[bossIndex] || BOSSES[0]).name +
-        '」手中<br>得分 <b>' + score + '</b>';
+      var confDead = runList[bossIndex] || BOSSES[0];
+      $('overInfo').innerHTML = '倒在「' + confDead.name + ' ' + (confDead.real || '') + '」手中<br>' +
+        '已征服 <b>' + defeatedPids.length + '</b> / 7 位魔女<br>得分 <b>' + score + '</b>';
       $('retryBtn').style.display = (storyMode && boss && boss.alive !== undefined) ? 'inline-block' : 'none';
       $over.classList.add('on');
     } else {
@@ -2538,7 +3031,7 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
         gears.splice(i, 1);
         continue;
       }
-      if (state === STATE.PLAY && player.inv <= 0 && player.dashT <= 0 &&
+      if (state === STATE.PLAY && player.inv <= 0 &&
           Math.hypot(gr.x - player.x, gr.y - player.y) < gr.r * 0.72 + player.hit) {
         hitPlayer();
         if (state !== STATE.PLAY) return;
@@ -2946,9 +3439,9 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
       ctx.fillText(txt, player.x, player.y - 31);
     }
 
-    // 冲刺冷却指示（角色下方小弧）
-    if (player.dashCd > 0) {
-      var cp = 1 - player.dashCd / 3.0;
+    // 格挡冷却指示（角色外圈小弧）
+    if (player.blockCd > 0) {
+      var cp = 1 - player.blockCd / BLOCK_CD;
       ctx.strokeStyle = 'rgba(126,224,255,.55)';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -3388,7 +3881,14 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
 
   /* ===================== 循环 ===================== */
   var last = 0;
+  var __lastState = -1;
+  function syncTouchState() {
+    if (state === __lastState) return;
+    __lastState = state;
+    document.body.classList.toggle('playing', state === STATE.PLAY);
+  }
   function loop(now) {
+    syncTouchState();
     if (!last) last = now;
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -3427,7 +3927,7 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     setMouse: function (x, y) { mouseX = x; mouseY = y; },
     setKeys: function (o) { keys = o; },
     advance: function () { advanceDialogue(); },
-    dash: tryDash,
+    block: tryBlock,
     castUlt: castUlt,
     startRun: startRun,
     STATE: STATE,

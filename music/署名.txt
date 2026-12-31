@@ -1,0 +1,16 @@
+﻿音乐来源与署名
+================
+
+本目录中的音乐来自 Kevin MacLeod (incompetech.com)
+授权协议：Creative Commons Attribution 4.0 (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+battle.mp3 — "Teller of the Tales" — Kevin MacLeod (incompetech.com)
+boss.mp3   — "Virtutes Instrumenti" — Kevin MacLeod (incompetech.com)
+
+按 CC BY 4.0 要求：发布游戏时需保留本署名文件或在上文中注明作者与来源。
+
+---
+自己换音乐：
+把任意 mp3 重命名为 battle.mp3 放进本目录即可（游戏启动时自动加载）。
+删掉 battle.mp3 则回退到内置合成 BGM。
