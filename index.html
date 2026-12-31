@@ -9,6 +9,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="魔女黄昏">
 <title>弹幕 · 魔女黄昏</title>
+<meta name="description" content="弹幕游戏《魔女黄昏》：七位魔女，一枚猎杀令。纯网页、打开即玩，支持键盘鼠标与手机触屏。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="弹幕 · 魔女黄昏">
+<meta property="og:description" content="七位魔女，一枚猎杀令。纯网页弹幕游戏，打开即玩。">
+<meta property="og:url" content="https://jiangbei-king.github.io/witch-twilight/">
+<meta property="og:image" content="https://jiangbei-king.github.io/witch-twilight/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden;background:#05060d;font-family:"Microsoft YaHei",system-ui,sans-serif;color:#e8eefc}
@@ -176,6 +185,8 @@
               border:1px solid rgba(120,150,190,.28)}
   .corner-btn:hover{color:#cfe3ff;border-color:rgba(120,150,190,.55)}
   .corner-2{right:118px}
+  .corner-3{right:210px}
+  .visit-stat{margin-top:16px;font-size:12px;letter-spacing:1px;color:#6c7d95}
   #achCount{font-size:13px;color:#7fd4ff;letter-spacing:2px;margin-left:8px}
   #achList{display:flex;flex-direction:column;gap:9px;margin-top:20px;max-width:560px;width:100%}
   .achRow{display:flex;align-items:center;gap:14px;padding:11px 18px;border-radius:10px;
@@ -387,6 +398,7 @@
 <div id="titleScreen" class="screen on">
   <button class="btn corner-btn" id="achBtnTitle">成就</button>
   <button class="btn corner-btn corner-2" id="setBtnTitle">设置</button>
+  <button class="btn corner-btn corner-3" id="shareBtnTitle">分享</button>
   <h1>魔女黄昏</h1>
   <p class="sub">七位魔女 · 一枚猎杀令</p>
   <p class="keys" id="touchHint">左下拖动移动　右下按钮：慢 / 挡 / 大招　自动瞄准开火</p>
@@ -396,6 +408,7 @@
     <span class="k">Shift</span> 低速　<span class="k">1 – 7</span> 选择选项　<span class="k">Esc</span> 暂停
   </p>
   <div class="press-any" id="pressAny">按任意键开始</div>
+  <div id="visitStat" class="visit-stat">本站访问 <span id="busuanzi_value_site_pv">…</span> 次 · 访客 <span id="busuanzi_value_site_uv">…</span> 人</div>
   <button class="btn small" id="newRunBtn" style="display:none;margin-top:16px;background:linear-gradient(180deg,#3a4a66,#24303f);color:#cfe3ff">重新开始（清除存档）</button>
 </div>
 
@@ -3953,6 +3966,52 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
   };
   resize();
   requestAnimationFrame(loop);
+})();
+</script>
+<script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<script>
+/* 推广小件：分享按钮 + 访问统计（不参与玩法） */
+(function () {
+  function copyText(text, cb) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { cb(true); }).catch(function () { cb(false); });
+        return;
+      }
+    } catch (e) {}
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      cb(!!ok);
+    } catch (e) { cb(false); }
+  }
+  function showToast(msg) {
+    var d = document.createElement('div');
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;left:50%;bottom:12%;transform:translateX(-50%);background:rgba(10,14,24,.94);color:#ffd7a8;padding:10px 22px;border-radius:999px;font:14px/1.4 system-ui,sans-serif;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.5);opacity:0;transition:opacity .25s;pointer-events:none';
+    document.body.appendChild(d);
+    requestAnimationFrame(function () { d.style.opacity = '1'; });
+    setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 320); }, 1900);
+  }
+  var GAME_URL = 'https://jiangbei-king.github.io/witch-twilight/';
+  function share() {
+    if (navigator.share) {
+      navigator.share({ title: '弹幕 · 魔女黄昏', text: '七位魔女，一枚猎杀令。纯网页弹幕游戏，打开即玩。', url: GAME_URL }).catch(function () {});
+      return;
+    }
+    copyText(GAME_URL, function (ok) { showToast(ok ? '链接已复制，去分享给朋友吧～' : ('游戏地址：' + GAME_URL)); });
+  }
+  var btn = document.getElementById('shareBtnTitle');
+  if (btn) btn.addEventListener('click', function (e) { e.stopPropagation(); share(); });
+  setTimeout(function () {
+    var p = document.getElementById('busuanzi_value_site_pv');
+    var v = document.getElementById('visitStat');
+    if (v && p && (!p.textContent || p.textContent === '…')) v.style.display = 'none';
+  }, 9000);
 })();
 </script>
 </body>
