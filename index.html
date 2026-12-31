@@ -357,7 +357,7 @@
     <div id="staggerWrap"><div id="staggerFill"></div></div>
     <div id="killTimer"></div>
     <div id="phaseTxt">第一阶段</div>
-    <div id="traitTxt">特性：怒焰</div>
+    <div id="traitTxt">特性 · 引力：残血后普攻变为两颗互相牵引的巨型血弹</div>
     <div id="diffTxt">难度：困难</div>
   </div>
   <div id="right">
@@ -389,7 +389,7 @@
   <button class="btn corner-btn corner-2" id="setBtnTitle">设置</button>
   <h1>魔女黄昏</h1>
   <p class="sub">七位魔女 · 一枚猎杀令</p>
-  <p class="keys" id="touchHint">左下拖动移动　右下按钮：挡 / 大招　自动瞄准开火</p>
+  <p class="keys" id="touchHint">左下拖动移动　右下按钮：慢 / 挡 / 大招　自动瞄准开火</p>
   <p class="keys">
     <span class="k">WASD / 方向键</span> 移动　<span class="k">鼠标</span> 瞄准（自动开火）<br>
     <span class="k">左键</span> 格挡：清除身周弹幕（7 秒冷却）　<span class="k">右键 / 空格</span> 释放大招<br>
@@ -525,7 +525,7 @@
 
   /* ===================== BOSS 数据 ===================== */
   /* ===================== 可选角色 ===================== */
-  // DPS 基准：枪手 1.0 / 猎人 1.5 / 弓手 1.2
+  // DPS 以枪手为基准：1.00 / 0.88 / 1.24
   var CHARS = [
     {
       id: 'gunner', name: '枪手', ico: '🔫',
@@ -877,7 +877,7 @@
     { pid: 2, name: '闪金魔女', real: '塞拉菲娜', img: 'boss3_final.webp', hurt: 'd2_boss3.webp', img3: 'p3_boss3.webp', hp: 6000, color: '#ffd166', color2: '#fff3c4',
       trait: '裁决：每 10 秒布下 5 枚炸弹，3 秒后同时炸开' },
     { pid: 3, name: '雷电魔女', real: '莉可', img: 'boss4.webp', hurt: 'd2_boss4.webp', img3: 'p3_boss4.webp', hp: 6400, color: '#b388ff', color2: '#f0abfc',
-      trait: '雷罚：每 6 秒锁定你，预警后射出一颗高速雷弹' },
+      trait: '雷罚：每 6 秒锁定你，预警后射出两颗高速雷弹' },
     { pid: 4, name: '森灵魔女', real: '希尔瓦', img: 'boss5.webp', hurt: 'd2_boss5.webp', img3: 'p3_boss5.webp', hp: 6600, color: '#4ade80', color2: '#a7f3d0',
       trait: '荆棘：每 8 秒预警后射出三条藤蔓' },
     { pid: 5, name: '幻影魔女', real: '缪拉', img: 'boss6.webp', hurt: 'd2_boss6.webp', img3: 'p3_boss6.webp', hp: 6800, color: '#a855f7', color2: '#f472b6',
@@ -988,7 +988,7 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     if (firstPid === null && practicePid === null && storyMode) firstPid = -1;
     if (practicePid !== null) {
       // 单练：只打指定那一位
-      var only = BOSSES.filter(function (b) { return b.pid === practicePid; });
+      var only = BOSSES.concat([QUEEN]).filter(function (b) { return b.pid === practicePid; });
       runList = only.length ? only : [BOSSES[0]];
     } else {
       // 正常：玩家选的那位打头，其余随机
@@ -1678,8 +1678,9 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     state = STATE.PAUSE;
     var confPz = runList[bossIndex] || BOSSES[0];
     $('pauseInfo').innerHTML = '正在讨伐：' + confPz.name + (confPz.real ? ' ' + confPz.real : '') +
-      '<br><span style="font-size:12px;color:#8fa6c4">已征服 ' + defeatedPids.length + ' / 7 位 · 剩余 ' +
-      Math.max(0, lives) + ' 条命 · 得分 ' + score + '</span>';
+      '<br><span style="font-size:12px;color:#8fa6c4">' +
+      (practicePid !== null ? '单练模式' : '已征服 ' + defeatedPids.length + ' / 7 位') +
+      ' · 剩余 ' + Math.max(0, lives) + ' 条命 · 得分 ' + score + '</span>';
     $('pauseScreen').classList.add('on');
   }
   document.addEventListener('visibilitychange', function () {
@@ -2640,7 +2641,8 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
       $('overTitle').textContent = '被击坠';
       var confDead = runList[bossIndex] || BOSSES[0];
       $('overInfo').innerHTML = '倒在「' + confDead.name + ' ' + (confDead.real || '') + '」手中<br>' +
-        '已征服 <b>' + defeatedPids.length + '</b> / 7 位魔女<br>得分 <b>' + score + '</b>';
+        (storyMode ? '已征服 <b>' + defeatedPids.length + '</b> / 7 位魔女<br>' : '') +
+        '得分 <b>' + score + '</b>';
       $('retryBtn').style.display = (storyMode && boss && boss.alive !== undefined) ? 'inline-block' : 'none';
       $over.classList.add('on');
     } else {
@@ -3160,22 +3162,18 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     lives = 5;
     updateHUD();
     if (autoSave && storyMode) saveGame(true);   // 自动存档
-    if (!runList.length) {
-      unlockAch('all_clear');
-      if (endingBranch === 'A') { showEnding('A'); return; }
-      if (storyMode) { showConquestScene(); return; }
+    if (!storyMode) {          // 单练：打完指定这一位就结算，不算「七咒尽灭」
       state = STATE.WIN;
       sfxWin(); bgmStop();
-      $('overTitle').textContent = '全部击破';
-      $('overInfo').innerHTML = '你击败了所有魔女<br>得分 <b>' + score + '</b>';
-      $over.classList.add('on');
-      return;
-    }
-    if (!storyMode) {          // 单练模式不需要再选
-      state = STATE.WIN;
       $('overTitle').textContent = '单练完成';
       $('overInfo').innerHTML = '得分 <b>' + score + '</b>';
       $over.classList.add('on');
+      return;
+    }
+    if (!runList.length) {     // 剧情模式：七位全部讨伐
+      unlockAch('all_clear');
+      if (endingBranch === 'A') { showEnding('A'); return; }
+      showConquestScene();
       return;
     }
     // 剧情模式：回到地点选择（已讨伐的锁定）
