@@ -3411,6 +3411,28 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     document.body.appendChild(d);
   };
 
+  /* 调试/自动测试钩子：只读暴露游戏状态，供本地自动游玩 AI 使用 */
+  window.__WITCH = {
+    get state() { return state; },
+    get player() { return player; },
+    get boss() { return boss; },
+    get bullets() { return bullets; },
+    get keys() { return keys; },
+    get mouse() { return [mouseX, mouseY]; },
+    get ult() { return ultCharge; },
+    get W() { return W; },
+    get H() { return H; },
+    get lives() { return lives; },
+    get timeAlive() { return timeAlive; },
+    setMouse: function (x, y) { mouseX = x; mouseY = y; },
+    setKeys: function (o) { keys = o; },
+    advance: function () { advanceDialogue(); },
+    dash: tryDash,
+    castUlt: castUlt,
+    startRun: startRun,
+    STATE: STATE,
+    CHARS: CHARS
+  };
   resize();
   requestAnimationFrame(loop);
 })();
