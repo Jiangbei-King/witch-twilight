@@ -111,12 +111,6 @@
                    background:#0a0c14;
                    box-shadow:0 0 0 1px rgba(6,8,14,.85), 0 18px 46px rgba(0,0,0,.75), 0 0 34px rgba(255,190,90,.14)}
   #dlgPortraitWrap.on{opacity:1;transform:translateY(0)}
-  /* 统一立绘：同一层色调 + 暗角，把白底图压进同一套暗色里 */
-  #dlgPortraitWrap::before{content:"";position:absolute;inset:0;background:#a9a0c8;mix-blend-mode:multiply;opacity:.85;pointer-events:none}
-  #dlgPortraitWrap::after{content:"";position:absolute;inset:0;pointer-events:none;
-                   background:radial-gradient(ellipse 78% 70% at 50% 38%, rgba(8,6,18,0) 36%, rgba(8,6,18,.78) 100%),
-                              linear-gradient(to bottom, rgba(8,6,18,.06) 0%, rgba(8,6,18,.04) 55%, rgba(8,6,18,.5) 100%);
-                   box-shadow:inset 0 0 46px rgba(0,0,0,.65)}
   #dlgBox{z-index:3}
   #dlgScreen{position:fixed;inset:0;display:none;z-index:20;cursor:pointer;
              align-items:flex-end;justify-content:center;
@@ -126,8 +120,7 @@
   #dlgScreen{transition:background-color .6s ease}
   #dlgScreen.solid{background:radial-gradient(circle at 50% 40%, #0a0f18 0%, #05070c 70%)}
   #dlgScreen.solid #dlgShade{background:none}
-  #dlgPortrait{position:static;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 30%;
-               filter:brightness(.92) contrast(1.03) saturate(.9)}
+  #dlgPortrait{position:static;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 30%}
   #dlgBox{position:relative;width:min(980px,94vw);margin-bottom:24px;padding:24px 32px 16px;
           background:linear-gradient(180deg,rgba(12,18,30,.96),rgba(7,11,18,.98));
           border:2px solid #2c3d5c;border-radius:16px;
@@ -860,10 +853,11 @@
     // 立绘：女王 / 当前魔女
     var psrc = null;
     if (ln.who === '女王') {
-      psrc = 'queen.webp';
+      var cq = runList[bossIndex];
+      psrc = (cq && cq.pid === 7 && boss && boss.alive === false && cq.hurt) ? cq.hurt : 'queen.webp';
     } else if (ln.who && ln.who !== 'Player' && runList[bossIndex]) {
       var confP = runList[bossIndex] || BOSSES[0];
-      // 已经被击败 → 用战败立绘
+      // 已经被击败 → 用战败立绘（d2_*）
       psrc = (boss && boss.alive === false && confP.hurt) ? confP.hurt : confP.img;
     }
     if (psrc) {
@@ -915,25 +909,25 @@
   window.__GDPS = GUNNER_DPS;   // 调试钩子
 
   var BOSSES = [
-    { pid: 0, name: '血月魔女', real: '卡米拉', img: 'boss1b_final.webp', hurt: 'd2_boss1.webp', img3: 'p3_boss1.webp', hp: 5200, color: '#ff4d6d', color2: '#ff9a3d',
+    { pid: 0, name: '血月魔女', real: '卡米拉', img: 'boss1b_final.webp', hurt: 'd2_boss1.webp', img3: 'p3_boss1.webp', pspr: 'px_boss1.png', pspr3: 'px3_boss1.png', hp: 5200, color: '#ff4d6d', color2: '#ff9a3d',
       trait: '引力：残血后普攻变为两颗互相牵引的巨型血弹' },
-    { pid: 1, name: '冰咒魔女', real: '艾瑟琳', img: 'boss2_final.webp', hurt: 'd2_boss2.webp', img3: 'p3_boss2.webp', hp: 5600, color: '#7fd4ff', color2: '#a78bfa',
+    { pid: 1, name: '冰咒魔女', real: '艾瑟琳', img: 'boss2_final.webp', hurt: 'd2_boss2.webp', img3: 'p3_boss2.webp', pspr: 'px_boss2.png', pspr3: 'px3_boss2.png', hp: 5600, color: '#7fd4ff', color2: '#a78bfa',
       trait: '霜华：每 7 秒追加三圈冰环' },
-    { pid: 2, name: '闪金魔女', real: '塞拉菲娜', img: 'boss3_final.webp', hurt: 'd2_boss3.webp', img3: 'p3_boss3.webp', hp: 6000, color: '#ffd166', color2: '#fff3c4',
+    { pid: 2, name: '闪金魔女', real: '塞拉菲娜', img: 'boss3_final.webp', hurt: 'd2_boss3.webp', img3: 'p3_boss3.webp', pspr: 'px_boss3.png', pspr3: 'px3_boss3.png', hp: 6000, color: '#ffd166', color2: '#fff3c4',
       trait: '裁决：每 10 秒布下 5 枚炸弹，3 秒后同时炸开' },
-    { pid: 3, name: '雷电魔女', real: '莉可', img: 'boss4.webp', hurt: 'd2_boss4.webp', img3: 'p3_boss4.webp', hp: 6400, color: '#b388ff', color2: '#f0abfc',
+    { pid: 3, name: '雷电魔女', real: '莉可', img: 'boss4.webp', hurt: 'd2_boss4.webp', img3: 'p3_boss4.webp', pspr: 'px_boss4.png', pspr3: 'px3_boss4.png', hp: 6400, color: '#b388ff', color2: '#f0abfc',
       trait: '雷罚：每 6 秒锁定你，预警后射出两颗高速雷弹' },
-    { pid: 4, name: '森灵魔女', real: '希尔瓦', img: 'boss5.webp', hurt: 'd2_boss5.webp', img3: 'p3_boss5.webp', hp: 6600, color: '#4ade80', color2: '#a7f3d0',
+    { pid: 4, name: '森灵魔女', real: '希尔瓦', img: 'boss5.webp', hurt: 'd2_boss5.webp', img3: 'p3_boss5.webp', pspr: 'px_boss5.png', pspr3: 'px3_boss5.png', hp: 6600, color: '#4ade80', color2: '#a7f3d0',
       trait: '荆棘：每 8 秒预警后射出三条藤蔓' },
-    { pid: 5, name: '幻影魔女', real: '缪拉', img: 'boss6.webp', hurt: 'd2_boss6.webp', img3: 'p3_boss6.webp', hp: 6800, color: '#a855f7', color2: '#f472b6',
+    { pid: 5, name: '幻影魔女', real: '缪拉', img: 'boss6.webp', hurt: 'd2_boss6.webp', img3: 'p3_boss6.webp', pspr: 'px_boss6.png', pspr3: 'px3_boss6.png', hp: 6800, color: '#a855f7', color2: '#f472b6',
       trait: '影袭：每 7 秒预警后抛出双爪，沿途炸开' },
-    { pid: 6, name: '时之魔女', real: '珂罗娜', img: 'boss7.webp', hurt: 'd2_boss7.webp', img3: 'p3_boss7.webp', hp: 7000, color: '#e2e8f0', color2: '#fbbf24',
+    { pid: 6, name: '时之魔女', real: '珂罗娜', img: 'boss7.webp', hurt: 'd2_boss7.webp', img3: 'p3_boss7.webp', pspr: 'px_boss7.png', pspr3: 'px3_boss7.png', hp: 7000, color: '#e2e8f0', color2: '#fbbf24',
       trait: '时光齿轮：每 9 秒减速你 4 秒；残血后齿轮从边缘横扫' }
   ];
 
   /* 最终 BOSS：女王（不在 BOSSES 里，所以不会出现在七选一） */
   var QUEEN = {
-    pid: 7, name: '女王', real: '伊莎贝拉', img: 'queen.webp', img3: 'queen.webp', hp: 8800,
+    pid: 7, name: '女王', real: '伊莎贝拉', img: 'queen.webp', hurt: 'd2_queen.webp', img3: 'queen.webp', pspr: 'px_queen.png', pspr3: 'px3_queen.png', hp: 8800,
     color: '#ffd166', color2: '#fff3c4',
     trait: '王权：每 10 秒降下五枚圣裁炸弹，圣光不绝'
   };
@@ -976,10 +970,31 @@
   function ensureBossSprite(b) {
     if (!b) return;
     loadSpriteCanvas(b, 'sprite', b.img);
+    loadPixelSprite(b);
   }
   function ensureBossSprite3(b) {
     if (!b) return;
     if (b.img3 && b.img3 !== b.img) loadSpriteCanvas(b, 'sprite3', b.img3);
+  }
+  /* 战斗用的像素小人：透明底 PNG，不做圆形遮罩，原样按最近邻放大（含三阶段觉醒版） */
+  function loadPixelSprite(b) {
+    if (!b || !b.pspr || b._psprReq) return;
+    b._psprReq = true;
+    function load(src, key) {
+      var tries = 0;
+      function start() {
+        var im = new Image();
+        im.onload = function () { b[key] = im; };
+        im.onerror = function () {
+          if (++tries <= 3) setTimeout(start, 800 * tries);
+          else console.warn('像素立绘加载失败', src);
+        };
+        im.src = src;
+      }
+      start();
+    }
+    load(b.pspr, 'psprImg');
+    if (b.pspr3) load(b.pspr3, 'pspr3Img');
   }
 
   /* ===================== 状态 ===================== */
@@ -3247,10 +3262,71 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     ctx.globalAlpha = 1;
   }
 
+  /* 战斗像素小人：透明底，最近邻放大，不套圆形遮罩/金环；三阶段换觉醒版并淡入 */
+  function drawBossPixel(conf, px) {
+    var bob = Math.sin(t * 1.3) * 8;
+    var pulse = 1 + Math.sin(t * 2.2) * 0.012;
+    var px3 = (boss.phase >= 3 && conf.pspr3Img && conf.pspr3Img.width) ? conf.pspr3Img : null;
+    var cur = px3 || px;
+    var h = boss.w * (px3 ? 1.45 : 1.35) * pulse;
+    var w = h * cur.width / cur.height;
+    ctx.save();
+    ctx.translate(boss.x, boss.y + bob);
+    // 光环
+    var ringGrad = ctx.createRadialGradient(0, 0, w * 0.2, 0, 0, w * 0.85);
+    ringGrad.addColorStop(0, conf.color + '55');
+    ringGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = ringGrad;
+    ctx.beginPath(); ctx.arc(0, 0, w * 0.85, 0, Math.PI * 2); ctx.fill();
+
+    ctx.imageSmoothingEnabled = false;
+    if (boss.alive && !px3) {
+      ctx.globalAlpha = 0.18;
+      ctx.drawImage(px, -w / 2 - 6, -h / 2 + 4, w, h);
+      ctx.globalAlpha = 1;
+    }
+    if (px3) {
+      var fade = (boss.imgFade === undefined) ? 1 : boss.imgFade;
+      if (fade < 1) {
+        var hO = boss.w * 1.35 * pulse;
+        var wO = hO * px.width / px.height;
+        ctx.globalAlpha = 1 - fade;
+        ctx.drawImage(px, -wO / 2, -hO / 2, wO, hO);
+        ctx.globalAlpha = fade;
+        ctx.drawImage(px3, -w / 2, -h / 2, w, h);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.drawImage(px3, -w / 2, -h / 2, w, h);
+      }
+    } else {
+      ctx.drawImage(px, -w / 2, -h / 2, w, h);
+    }
+    if (boss.flash > 0) {
+      ctx.globalAlpha = Math.min(0.55, boss.flash * 6);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(cur, -w / 2, -h / 2, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+    if (!boss.alive) {
+      boss.deathT += 0.016;
+      ctx.globalAlpha = Math.min(1, boss.deathT * 0.8);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(cur, -w / 2, -h / 2, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
   function drawBoss() {
     var conf = (runList[bossIndex] || BOSSES[0]);
     if (!conf.sprite) ensureBossSprite(conf);
-    if (boss.phase >= 3 && !conf.sprite3) ensureBossSprite3(conf);
+    if (!conf.psprImg && boss.phase >= 3 && !conf.sprite3) ensureBossSprite3(conf);
+    var px = conf.psprImg;
+    if (px && px.width) {
+      drawBossPixel(conf, px);
+    } else {
     var oldImg = conf.sprite;
     var newImg = (boss.phase >= 3 && conf.sprite3) ? conf.sprite3 : null;
     var fade = newImg ? (boss.imgFade === undefined ? 1 : boss.imgFade) : 1;
@@ -3326,6 +3402,7 @@ var damagedThisFight = false; // 本场是否掉过命（无伤成就）
     }
 
     ctx.restore();
+    }
 
     // 阶段切换的光环扩散
     if (phaseTimer > 0) {
